@@ -1,0 +1,15 @@
+[project]
+name = "kickmix-qpu"
+version = "0.1.0"
+description = "kickmix pass-through adapter for the qpu service"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["kickmix"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["kickmix_qpu"]

@@ -1,0 +1,3 @@
+Copyright 2026 Tsvetan Rouschev. This adapter is licensed under the Apache License, Version 2.0. It only passes
+parameters to the qpu service. The service at qpu.uuidna.com, its source, and everything it returns are licensed
+CC-BY-NC-ND-4.0; calling the service means accepting that licence.
