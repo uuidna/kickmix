@@ -17,7 +17,7 @@ answer = run(km.Circuit('''
 ```
 
 Keyword arguments are forwarded as the tool's own parameters. The endpoint is the `endpoint=` argument, else the
-`QPU_MCP_URL` environment variable, else `https://qpu.uuidna.com/api/mcp`. A failed request, or an error from the
+`QPU_MCP_URL` environment variable, else `https://qpu.uuidna.com/api/mcp`. Remote endpoints require `https://` with TLS 1.3 (`ssl.TLSVersion.TLSv1_3`) enforced (CNSA 2.0), while `http://` is permitted only for loopback test stubs (`127.0.0.1`, `localhost`, `::1`). A failed request, or an error from the
 service, raises `RuntimeError` carrying the service's message.
 
 The service answers what it read of the circuit: its instructions counted by name, and the qubits, bits and registers

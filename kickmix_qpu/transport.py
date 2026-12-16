@@ -5,12 +5,41 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, Optional
 
 DEFAULT_ENDPOINT = "https://qpu.uuidna.com/api/mcp"
 USER_AGENT = "quantumlib-qpu-adapter"
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def _validate_endpoint(url: str) -> urllib.parse.ParseResult:
+    """Validate endpoint URL: remote targets require https://; http:// is allowed on loopback only."""
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "https" and host:
+        return parsed
+    if parsed.scheme == "http" and host in _LOOPBACK_HOSTS:
+        return parsed
+    if parsed.scheme == "http":
+        raise ValueError(
+            f"remote endpoints require https:// with TLS 1.3 (cleartext http:// is allowed on loopback only), got {url!r}"
+        )
+    raise ValueError(f"the endpoint must be an http(s) URL, got {url!r}")
+
+
+def build_tls13_context() -> ssl.SSLContext:
+    """Build an SSLContext enforcing CNSA 2.0 minimum TLS 1.3."""
+    if not getattr(ssl, "HAS_TLSv1_3", False):
+        raise RuntimeError(
+            "TLS 1.3 is required by CNSA 2.0, but this Python/SSL runtime does not support TLSv1_3"
+        )
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    return ctx
 
 
 def _answer(body: str) -> Any:
@@ -36,8 +65,8 @@ def call(tool: str, arguments: Dict[str, Any], *, endpoint: Optional[str] = None
     Raises RuntimeError when the request fails, the status is 400 or above, or the service answers a JSON-RPC error.
     """
     url = endpoint or os.environ.get("QPU_MCP_URL") or DEFAULT_ENDPOINT
-    if not url.startswith(("https://", "http://")):
-        raise ValueError(f"the endpoint must be an http(s) URL, got {url!r}")
+    parsed = _validate_endpoint(url)
+    context = build_tls13_context() if parsed.scheme == "https" else None
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
     request = urllib.request.Request(
         url,
@@ -50,7 +79,7 @@ def call(tool: str, arguments: Dict[str, Any], *, endpoint: Optional[str] = None
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # the scheme is checked above
+        with urllib.request.urlopen(request, timeout=timeout, context=context) as response:  # scheme & TLS 1.3 validated above
             body = response.read().decode("utf-8")
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
