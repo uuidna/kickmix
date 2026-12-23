@@ -1,7 +1,7 @@
 [project]
 name = "kickmix-qpu"
 version = "0.1.0"
-description = "kickmix pass-through adapter for the qpu service"
+description = "kickmix adapter computing locally with upstream kickmix"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

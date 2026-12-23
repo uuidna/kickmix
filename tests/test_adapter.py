@@ -1,39 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The kickmix adapter passes a circuit through: the .kmx text kickmix itself writes is what the service receives."""
+"""The kickmix adapter reads and runs a circuit locally with the upstream kickmix package."""
 
 from __future__ import annotations
 
-import io
-import os
-import sys
-import types
+import importlib.util
 import unittest
 
-from _stub import Stub
-
-try:
-    import kickmix  # the real library, when it is installed
-
-    REAL = True
-except ImportError:
-    REAL = False
-
-    class _Circuit:
-        """A stand-in with the two things the adapter relies on, as kickmix's API reference states them:
-        `Circuit(circuit_text)` and `to_file(path_or_file, format='kmx')`. It is not kickmix and parses nothing."""
-
-        formats: list = []
-
-        def __init__(self, circuit_text: str = ""):
-            self._lines = [line.strip() for line in circuit_text.splitlines() if line.strip()]
-
-        def to_file(self, path, format="kmx"):
-            _Circuit.formats.append(format)
-            path.write("".join(line + "\n" for line in self._lines))
-
-    kickmix = types.ModuleType("kickmix")
-    kickmix.Circuit = _Circuit
-    sys.modules["kickmix"] = kickmix
+import kickmix
 
 from kickmix_qpu import run
 
@@ -44,55 +17,37 @@ INCREMENT = """
 """
 
 
-def written(circuit) -> str:
-    """The circuit as kickmix writes it in its text format."""
-    out = io.StringIO()
-    circuit.to_file(out, format="kmx")
-    return out.getvalue()
-
-
 class Adapter(unittest.TestCase):
-    def test_sends_kmx_text_and_returns_reply_unchanged(self):
-        circuit = kickmix.Circuit(INCREMENT)
-        reply = {"structuredContent": {"format": "kickmix", "instructions": 3}, "_meta": {"proof": {"answer": {"address": "a"}}}}
-        with Stub(reply) as stub:
-            got = run(circuit, endpoint=stub.url, referrer="a")
-        self.assertEqual(
-            stub.requests[0]["params"],
-            {"name": "circuit", "arguments": {"referrer": "a", "kickmix": written(circuit)}},
-        )
-        self.assertIn("CCX q0 q1 q2", stub.requests[0]["params"]["arguments"]["kickmix"])
-        self.assertEqual(got, reply)
+    def test_counts_instructions_by_name(self):
+        got = run(kickmix.Circuit(INCREMENT))
+        self.assertEqual(got["format"], "kickmix")
+        self.assertEqual(got["instructions"], {"CCX": 1, "CX": 1, "X": 1})
+        self.assertEqual(got["numInstructions"], 3)
+        self.assertEqual(got["numToffoliLike"], 1)
+        self.assertEqual(got["numTLike"], 0)
 
-    def test_native_argument_wins_over_param_of_same_name(self):
-        circuit = kickmix.Circuit(INCREMENT)
-        with Stub() as stub:
-            run(circuit, endpoint=stub.url, kickmix="other")
-        self.assertEqual(stub.requests[0]["params"]["arguments"], {"kickmix": written(circuit)})
+    def test_names_qubits_bits_and_registers(self):
+        got = run(kickmix.Circuit(INCREMENT))
+        self.assertEqual((got["qubits"], got["bits"], got["registers"]), (3, 0, 0))
 
-    def test_rejects_non_circuit_before_any_request(self):
-        with Stub() as stub:
-            with self.assertRaises(TypeError):
-                run("X q0", endpoint=stub.url)
-        self.assertEqual(stub.requests, [])
+    def test_runs_the_circuit_from_all_zero(self):
+        self.assertEqual(run(kickmix.Circuit(INCREMENT))["qubitValues"], [True, False, False])
 
-    @unittest.skipIf(REAL, "the stand-in records the format it was asked for; the real library does not")
-    def test_asks_kickmix_for_its_text_format(self):
-        kickmix.Circuit.formats.clear()
-        with Stub() as stub:
-            run(kickmix.Circuit(INCREMENT), endpoint=stub.url)
-        self.assertEqual(kickmix.Circuit.formats, ["kmx"])
+    def test_reads_measured_bits_and_is_seeded(self):
+        circuit = kickmix.Circuit("X q1\nHMR q0 b0\nCX q1 q2")
+        first = run(circuit, seed=9)
+        self.assertEqual(first["bits"], 1)
+        self.assertEqual(first["qubitValues"], [False, True, True])
+        self.assertEqual(len(first["bitValues"]), 1)
+        self.assertEqual(first, run(circuit, seed=9))
 
-    @unittest.skipUnless(REAL, "needs the kickmix library, which is built from quantumlib/Qualtran and needs Python 3.10")
-    def test_what_is_sent_reads_back_as_the_same_circuit(self):
-        circuit = kickmix.Circuit(INCREMENT)
-        with Stub() as stub:
-            run(circuit, endpoint=stub.url)
-        self.assertEqual(kickmix.Circuit(stub.requests[0]["params"]["arguments"]["kickmix"]), circuit)
+    def test_rejects_non_circuit(self):
+        with self.assertRaises(TypeError):
+            run("X q0")
 
-    @unittest.skipUnless(os.environ.get("QPU_LIVE") == "1", "set QPU_LIVE=1 to call the live service")
-    def test_live(self):
-        self.assertIn("structuredContent", run(kickmix.Circuit(INCREMENT)))
+    def test_no_network_client_remains(self):
+        self.assertIsNone(importlib.util.find_spec("kickmix_qpu.transport"))
+        self.assertIsNone(importlib.util.find_spec("_stub"))
 
 
 if __name__ == "__main__":
