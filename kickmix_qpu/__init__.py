@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """kickmix adapter: circuits read and run locally with upstream kickmix."""
 
 from .adapter import run

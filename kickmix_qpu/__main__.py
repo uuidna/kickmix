@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """JSON command line: python -m kickmix_qpu [seed] < circuit.kmx."""
 
 from __future__ import annotations

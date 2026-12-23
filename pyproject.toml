@@ -3,7 +3,7 @@ name = "kickmix-qpu"
 version = "0.1.0"
 description = "kickmix adapter computing locally with upstream kickmix"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = { text = "CC-BY-NC-ND-4.0" }
 requires-python = ">=3.10"
 dependencies = ["kickmix"]
 

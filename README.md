@@ -23,5 +23,4 @@ python -m unittest discover -s tests   # Python ≥ 3.10 with kickmix installed
 
 ## Licence
 
-This adapter is licensed under Apache-2.0 ([LICENSE](LICENSE)). The qpu service, its source and everything it returns
-are licensed CC-BY-NC-ND-4.0; calling the service means accepting that licence ([NOTICE](NOTICE)).
+This adapter is licensed under CC-BY-NC-ND-4.0 ([LICENSE](LICENSE)).

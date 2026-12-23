@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """kickmix circuits read and run locally with the upstream kickmix package."""
 
 from __future__ import annotations
