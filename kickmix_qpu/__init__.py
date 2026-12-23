@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0
-"""kickmix adapter for the qpu service."""
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
+"""kickmix adapter: circuits read and run locally with upstream kickmix."""
 
 from .adapter import run
 
