@@ -43,3 +43,7 @@ and needs Python 3.10 or newer. `QPU_LIVE=1` adds one call to the live service.
 
 This adapter is licensed under CC-BY-NC-ND-4.0 ([LICENSE](LICENSE)). The qpu service, its source and everything it returns
 are licensed CC-BY-NC-ND-4.0; calling the service means accepting that licence ([NOTICE](NOTICE)).
+
+## QPU capacity
+
+The QPU register's capacity, read live and multiplied out level by level (122 qubits in one UUID, 32 in a handle, 2^32 handles): see [QPU-CAPACITY.md](QPU-CAPACITY.md) and `node qpu-capacity.mjs`.
