@@ -43,3 +43,7 @@ and needs Python 3.10 or newer. `QPU_LIVE=1` adds one call to the live service.
 
 This adapter is licensed under CC-BY-NC-ND-4.0 ([LICENSE](LICENSE)). The qpu service, its source and everything it returns
 are licensed CC-BY-NC-ND-4.0; calling the service means accepting that licence ([NOTICE](NOTICE)).
+
+## Donate or partner
+
+Donations, and partnerships that apply for grants together with us, go through psg.bg: [psg.bg/grants](https://psg.bg/grants) holds the partnership application. The author can also be supported directly through the links in [.github/FUNDING.yml](.github/FUNDING.yml).
