@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """The transport's contract: one tools/call out, the service's answer back untouched."""
 
 from __future__ import annotations

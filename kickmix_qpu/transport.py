@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """One MCP tools/call over HTTP: the arguments go out as given, the answer comes back as sent."""
 
 from __future__ import annotations

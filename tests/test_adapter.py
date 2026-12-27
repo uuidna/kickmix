@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """The kickmix adapter passes a circuit through: the .kmx text kickmix itself writes is what the service receives."""
 
 from __future__ import annotations

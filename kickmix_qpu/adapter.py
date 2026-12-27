@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """kickmix to the qpu service: a kickmix.Circuit goes out exactly as kickmix writes it in its text format (.kmx)."""
 
 from __future__ import annotations

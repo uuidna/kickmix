@@ -41,5 +41,5 @@ and needs Python 3.10 or newer. `QPU_LIVE=1` adds one call to the live service.
 
 ## Licence
 
-This adapter is licensed under Apache-2.0 ([LICENSE](LICENSE)). The qpu service, its source and everything it returns
+This adapter is licensed under CC-BY-NC-ND-4.0 ([LICENSE](LICENSE)). The qpu service, its source and everything it returns
 are licensed CC-BY-NC-ND-4.0; calling the service means accepting that licence ([NOTICE](NOTICE)).

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
 """A local stand-in for the service: it records each request and answers one fixed JSON-RPC reply.
 
 With `sse=True` the reply is framed as an event stream, after one event for each message in `before`."""
